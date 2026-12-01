@@ -207,7 +207,8 @@ def _bajar_simbolo(cfg: Config, sim: Simbolo, fuente: Fuente, catalogo: Catalogo
             else:  # de la fuente o al guardar: cuenta igual para parar el símbolo
                 res.dias_error += 1
                 errores_seguidos += 1
-                vacios_seguidos = 0
+                # Un error no dice si el día tenía datos: no suma a la racha de vacíos, pero
+                # tampoco la reinicia (con ~10 % de errores no se llegaba nunca a 56 seguidos).
                 if catalogo:
                     catalogo.registrar_error(TIPO, nombre, sim.simbolo, dia, fallo)
                 if errores_seguidos >= ERRORES_SEGUIDOS_PARA_PARAR:
