@@ -120,11 +120,22 @@ Rama `fase2/datos-historicos`, PR oscarhalabi/sentinel_trading-bot#3.
     Hay 53 avisos de conteo, todos domingos flojos. Los 36.505 avisos de `salto` siguen: el umbral
     de 8 desviaciones es muy sensible para el oro (pendiente afinarlo).
 
+- **Prioridad 1 por HTTP (desde 2026-11-18, `C:\sentinel_datos\bajar_prioridad1.cmd`):** al
+  2026-12-01 lleva AAPL.US, AMZN.US, AUDJPY y media AUDNZD (~4 símbolos en 8 días de descarga
+  real), con ~10 % de días con error, más que XAUUSD. Estuvo parada del 26-11 al 01-12: desde
+  las ~16:00 UTC del 26 todas las peticiones daban `ConnectionError` y la ventana se cerró sin
+  anotar el final (probable reinicio). Se relanzó a mano.
+- **Racha de vacíos rota por errores (corregido 2026-12-01):** cada día con error reiniciaba la
+  cuenta de 56 vacíos seguidos. Con ~10 % de errores no se llegaba nunca a 56, y AMZN.US (que
+  empieza en 2017) bajó días vacíos hasta 2002: 6.039 vacíos, unos 2–3 días perdidos. Ahora un
+  error no suma ni reinicia la racha.
+
 ## Pendientes
 
-1. ~~Spec y plan de 2A~~ (PR #3 mergeado). Código de 2A en `datos/base-almacen`, con la Task 11 hecha:
-   falta el PR a `main`, comparar un día de XAUUSD con TradingView y bajar el resto de la prioridad 1
-   (antes, decidir si se usa la exportación de Dukascopy por S3: ~69 días de reloj por HTTP).
+1. ~~Spec y plan de 2A~~ (PR #3) y ~~código de 2A~~ (PR #4, mergeado el 2026-11-18). Falta
+   terminar la prioridad 1 (en marcha por HTTP) y probar la exportación de Dukascopy por S3, que
+   espera la cuenta de AWS de Oscar. La comparación con TradingView se cambió por una con MT5 de
+   Vantage (en pausa: MT5 y la demo están en el VPS).
 2. Claves de R2 y FRED en el `.env` de la laptop (se usan en 2B y 2C, no en 2A).
 3. El PR #3 lo abrió Claude cuando Oscar reconectó GitHub (antes daba 403). La rama
    `claude/fase2-historical-data-xau-rp4wa5` no se pudo borrar desde la sesión: hay que borrarla en GitHub.

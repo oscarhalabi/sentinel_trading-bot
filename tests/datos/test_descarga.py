@@ -116,6 +116,28 @@ def test_para_tras_8_semanas_vacias(cfg):
     assert f.llamadas == []
 
 
+
+def test_errores_sueltos_no_reinician_la_racha_de_vacios(cfg):
+    # Como AMZN antes de 2017: días vacíos con un error de vez en cuando (~10 %). Los errores
+    # no cuentan como vacío, pero tampoco deben reiniciar la cuenta: si no, nunca se llega a
+    # 56 vacíos seguidos y se baja hasta el año 2000.
+    ultimo_ok = HOY - timedelta(days=10)
+    mas_antiguo = ultimo_ok - timedelta(days=1)
+    respuestas = {("XAUUSD", d): _ok(d) for d in [ultimo_ok, mas_antiguo]}
+    for i in range(1, 200, 7):  # un error cada 7 días por debajo del último dato
+        d = mas_antiguo - timedelta(days=i)
+        respuestas[("XAUUSD", d)] = ResultadoDia("error", None, "HTTP 503")
+    f = FuenteFalsa(respuestas)
+    cat = CatalogoFalso()
+    r = bajar(cfg, [_sim()], f, cat, hoy=HOY)
+    pedidos = [d for _, d in f.llamadas]
+    errores = r.dias_error
+    assert errores > 0
+    # se para tras 56 vacíos, más los errores intercalados, no cientos de días después
+    assert min(pedidos) == mas_antiguo - timedelta(days=56 + errores)
+    assert r.simbolos_parados == {}
+    assert cat.inicios and cat.inicios[-1][-1] == mas_antiguo
+
 def test_escala_mala_para_el_simbolo(cfg):
     d = HASTA
     f = FuenteFalsa({("XAUUSD", d): _ok(d, precio=200000.0),  # oro a 200 000: mala escala
